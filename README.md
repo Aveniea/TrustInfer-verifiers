@@ -10,15 +10,11 @@ inference it checks predictor outputs, neuron results and CPU-to-GPU transfers.
 The checkers take explicit arrays, layer IDs, placement fields and transfer
 callbacks. You can build and run the tests without an inference engine.
 To verify a live request, connect the checks to your runtime at the points
-where these values are available. A4 requires both CPU and CUDA execution.
+where these values are available.
 
 [Run the tests](#run-the-tests) · [Checker map](#checker-map) · [Alerts](#alerts) · [Integration guide](docs/integration.md) · [Citation](CITATION.cff)
 
 ## Checker map
-
-A CPU can compute the wrong result and send it intact. A correct result can
-also change in transit. **A4** checks the computation by recomputing sampled
-results. **A5** checks the transfer by comparing the bytes at both ends.
 
 | ID | Stage | Data object | How the check works |
 |:--|:--|:--|:--|
@@ -57,7 +53,6 @@ intact and lets inference continue. Flag the affected request for review.
 
 ```text
 [TrustInfer][WARN][A4] CONTINUE_INFERENCE | FFN result mismatch | branch=cpu layer=7 step=7 row=0 neuron=3 abs_error=0.312500119 tolerance=0.3125
-[TrustInfer][WARN][A4] CONTINUE_INFERENCE | FFN result mismatch | branch=gpu row=0 neuron=0 abs_error=1 tolerance=0.25
 [TrustInfer][WARN][A5] CONTINUE_INFERENCE | Transfer payload mismatch | direction=cpu_to_gpu call=3 tensor=sample bytes=4
 [TrustInfer][WARN][A6] CONTINUE_INFERENCE | Predictor score mismatch | branch=cpu layer=0 case=1 norm_residual=0.0909090909 threshold=0.01
 ```
@@ -67,9 +62,9 @@ contract, GPU output and the distinction between warnings and API failures.
 
 ## Run the tests
 
-The tests exercise all six checkers with small, deterministic inputs.
-The default suite uses a host substitute for the GPU. The [joint A4 test](docs/integration.md#optional-gpu-test) runs both branches on the same request. Neither suite requires model or dataset downloads.
-Start in the repository root with CMake 3.20 or newer.
+The default suite tests all six checkers on the CPU with small, deterministic
+inputs. It requires no GPU, model files or datasets. Run the commands below
+from the repository root with CMake 3.20 or newer.
 
 ### Linux
 
@@ -115,7 +110,7 @@ clean call succeeds in the same request.
 
 - [Load checks](tests/load/) exercise sampling, reference files, mapping validation and placement decisions.
 - [Inference checks](tests/inference/) use small tensors and host memory to test recomputation, copy verification and prediction.
-- The [optional CUDA build](docs/integration.md#optional-cuda-compile-check) compiles the A4 kernels. The [CUDA tests](docs/integration.md#optional-gpu-test) exercise A4 on both branches and verify A5 on a real device buffer.
+- The [CUDA compile check](docs/integration.md#optional-cuda-compile-check) builds the device kernels. The [optional GPU tests](docs/integration.md#optional-gpu-test) check computation results and CPU-to-GPU transfers on real hardware.
 
 This repository contains the verifier cores and test fixtures. It omits the
 inference engine, attack drivers, model files, calibrated references and
@@ -133,37 +128,4 @@ agreement only at the positions checked.
 When citing TrustInfer, include the [software citation](CITATION.cff), the
 commit you used and your checker configuration.
 
-[Contributing](CONTRIBUTING.md) · [Third-party notices](#third-party-notices)
-
-## Third-party notices
-
-The CUDA toolkit is supplied by the local development environment for
-device builds. It is not distributed with the verifier sources.
-
-<details>
-<summary>Third-party MIT copyright and permission notice</summary>
-
-MIT License
-
-Copyright (c) 2023 Georgi Gerganov
-Copyright (c) 2023 SJTU-IPADS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-</details>
+[Contributing](CONTRIBUTING.md)
