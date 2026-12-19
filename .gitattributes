@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.inc linguist-language=C++
+src/inference/a6/a6_projection.inc linguist-language=C
+*.cuh linguist-language=CUDA

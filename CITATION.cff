@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the software revision you used and identify the checker configuration."
+type: software
+title: "TrustInfer"
+authors:
+  - name: "TrustInfer contributors"
+abstract: "Research verifier cores for model loading and neuron-partitioned CPU–GPU inference."
+keywords:
+  - inference integrity
+  - hybrid inference
+  - verification
