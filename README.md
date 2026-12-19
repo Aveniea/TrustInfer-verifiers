@@ -88,23 +88,18 @@ cmake --build build --config Release --parallel 4
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Expect **16 passing tests on Linux** and **15 on Windows** with the default
-build. The extra Linux test exercises POSIX file mapping in the A1 loader.
+The default build runs **16 tests on Linux** and **15 on Windows**.
+The extra Linux test checks POSIX file mapping.
 
 ### Inspect the alert examples
 
-Run the [alert policy test](tests/check_alerts.cmake) after building. It
-checks the log text and the behavior following each discrepancy. Windows
-skips the A1 loader example.
+Run the [alert policy test](tests/check_alerts.cmake) after building to verify
+that loading stops on an error and inference continues after a warning.
+The verbose output shows the alert messages for each supported case.
 
 ```sh
 ctest --test-dir build -C Release -R '^alerts[.]policy$' -V
 ```
-
-The [A6 fixture](tests/inference/a6/test_projection.c) checks every call.
-Changing one score from `-2` to `-1` gives a normalized residual of `1/11`,
-above the threshold of `0.01`. Both simulated branches warn, and a subsequent
-clean call succeeds in the same request.
 
 ## What the tests cover
 
@@ -127,5 +122,3 @@ agreement only at the positions checked.
 
 When citing TrustInfer, include the [software citation](CITATION.cff), the
 commit you used and your checker configuration.
-
-[Contributing](CONTRIBUTING.md)
